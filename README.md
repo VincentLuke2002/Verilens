@@ -2,21 +2,76 @@
 
 # VeriLens — Evidence-first content analysis
 
-**Ongoing development · Local research prototype · Not production-ready**
+<p align="center"><strong>Look closer. Trace the evidence. Understand the limits.</strong><br>Multilingual claim analysis with explainable signals and human-reviewed evidence.</p>
+
+<p align="center">
+  <img alt="Status: ongoing development" src="https://img.shields.io/badge/status-ongoing_development-e3b45b?style=for-the-badge">
+  <img alt="Stage: local prototype" src="https://img.shields.io/badge/stage-local_prototype-174e5b?style=for-the-badge">
+  <img alt="Languages: English, Filipino, Taglish" src="https://img.shields.io/badge/languages-EN_%C2%B7_FIL_%C2%B7_TAGLISH-357d86?style=for-the-badge">
+</p>
+
+<p align="center">
+  <a href="#screenshots">Preview</a> &nbsp;·&nbsp;
+  <a href="#technology-stack">Tech stack</a> &nbsp;·&nbsp;
+  <a href="#external-sources-and-apis">Evidence APIs</a> &nbsp;·&nbsp;
+  <a href="#start-with-docker-desktop">Quick start</a> &nbsp;·&nbsp;
+  <a href="#training-status-and-validation">Model training</a> &nbsp;·&nbsp;
+  <a href="SECURITY.md">Security</a>
+</p>
+
+> [!IMPORTANT]
+> **Under active development—not production-ready.** VeriLens highlights claims and evidence gaps. It does not provide an automatic truth verdict, and its evidence estimate is not a probability that an article is true.
+
+---
 
 ## About
 
 Created by [Vincent Luke Elpedez](https://github.com/VincentLuke2002), VeriLens helps readers investigate articles and social posts using explainable signals, multilingual claim screening, and attributed evidence leads. It focuses on English, Filipino and Taglish. A flag is a reason to investigate—not a declaration that content is fake. Its 1–100 evidence estimate is not a probability of truth. Dataset collection, evaluation and security hardening remain ongoing.
 
+### Built around a clearer review experience
+
+| Inspect the claim | Follow the evidence | Keep the context |
+| :--- | :--- | :--- |
+| Separate factual assertions from opinions, predictions and filler. | Search multiple providers and retain source attribution and limitations. | Read a concise overview, then expand only the analysis you need. |
+| **English · Filipino · Taglish** | **Published reviews · Research · Registries** | **Explainable estimates · Human review** |
+
 ## Screenshots
+
+<p><img alt="Midnight theme" src="https://img.shields.io/badge/UI-midnight_%2B_light-174e5b?style=flat-square"> <img alt="Progressive disclosure" src="https://img.shields.io/badge/reports-progressive_disclosure-357d86?style=flat-square"></p>
 
 Earlier development captures provided by the project owner; current wording and metrics may differ.
 
+### At a glance
+
 ![Report overview and claims needing review](docs/screenshots/report-overview.png)
+
+<details>
+<summary><strong>Explore the detailed report layout</strong></summary>
+
+Each section opens independently, keeping granular analysis available without filling the first viewport.
 
 ![Independently expandable detailed analysis sections](docs/screenshots/report-sections.png)
 
+</details>
+
+---
+
 ## Technology stack
+
+<p align="center">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python_3.12-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&amp;logo=fastapi&amp;logoColor=white">
+  <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP_8.3-777BB4?style=for-the-badge&amp;logo=php&amp;logoColor=white">
+  <img alt="Apache" src="https://img.shields.io/badge/Apache-D22128?style=for-the-badge&amp;logo=apache&amp;logoColor=white">
+  <img alt="MySQL 8.4" src="https://img.shields.io/badge/MySQL_8.4-4479A1?style=for-the-badge&amp;logo=mysql&amp;logoColor=white">
+</p>
+<p align="center">
+  <img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&amp;logo=html5&amp;logoColor=white">
+  <img alt="CSS" src="https://img.shields.io/badge/CSS-663399?style=for-the-badge&amp;logo=css&amp;logoColor=white">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&amp;logo=javascript&amp;logoColor=black">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&amp;logo=docker&amp;logoColor=white">
+  <img alt="spaCy" src="https://img.shields.io/badge/spaCy-09A3D5?style=for-the-badge&amp;logo=spacy&amp;logoColor=white">
+</p>
 
 | Layer | Technologies |
 | --- | --- |
@@ -34,6 +89,13 @@ Earlier development captures provided by the project owner; current wording and 
 Pinned Python versions: [api/requirements.txt](api/requirements.txt). Training requires Python 3.11+ and no GPU.
 
 ## External sources and APIs
+
+<p align="center">
+  <img alt="Fact-check reviews" src="https://img.shields.io/badge/ClaimReview-published_reviews-174e5b?style=flat-square">
+  <img alt="Scholarly discovery" src="https://img.shields.io/badge/Research-scholarly_discovery-357d86?style=flat-square">
+  <img alt="Registry metadata" src="https://img.shields.io/badge/Registries-metadata_checks-526780?style=flat-square">
+  <img alt="Gated web discovery" src="https://img.shields.io/badge/Public_web-model_gated-e3b45b?style=flat-square">
+</p>
 
 | Provider | Role | Configuration |
 | --- | --- | --- |
