@@ -1,0 +1,58 @@
+services:
+  web:
+    build:
+      context: ./web
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    volumes:
+      - ./web:/var/www/html
+      - ./uploads:/var/www/html/uploads
+      - ./models:/models:ro
+      - ./training/data:/training/data
+    environment:
+      MODEL_BUNDLE_DIR: /models/current
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ./api
+    volumes:
+      - ./api:/app
+      - ./models:/models:ro
+    environment:
+      PYTHONUNBUFFERED: "1"
+      GOOGLE_FACT_CHECK_API_KEY: "${GOOGLE_FACT_CHECK_API_KEY:-}"
+      CROSSREF_MAILTO: "${CROSSREF_MAILTO:-}"
+      OPENALEX_API_KEY: "${OPENALEX_API_KEY:-}"
+      MODEL_BUNDLE_DIR: /models/current
+      ENABLE_PUBLIC_WEB_DISCOVERY: "${ENABLE_PUBLIC_WEB_DISCOVERY:-true}"
+      PUBLIC_WEB_MAX_PAGES: "${PUBLIC_WEB_MAX_PAGES:-2}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db:
+    image: mysql:8.4
+    ports:
+      - "3307:3306"
+    env_file:
+      - .env
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql_data:
