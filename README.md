@@ -6,6 +6,7 @@
 
 <p align="center">
   <img alt="Status: ongoing development" src="https://img.shields.io/badge/status-ongoing_development-e3b45b?style=for-the-badge">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-357d86?style=for-the-badge"></a>
   <img alt="Stage: local prototype" src="https://img.shields.io/badge/stage-local_prototype-174e5b?style=for-the-badge">
   <img alt="Languages: English, Filipino, Taglish" src="https://img.shields.io/badge/languages-EN_%C2%B7_FIL_%C2%B7_TAGLISH-357d86?style=for-the-badge">
 </p>
@@ -341,4 +342,8 @@ Keep .env, API keys, tunnel logs, uploads, database dumps, annotations and priva
 - Graphify for the generated local architecture map; Docker and the libraries listed above for implementation.
 - Provider content and screenshot article excerpts belong to their respective publishers and are illustrative, not endorsed conclusions.
 
-No project license has been selected yet. Dependencies, fonts, API content and datasets retain their own licenses and terms.
+## License
+
+VeriLens is licensed under the [MIT License](LICENSE).
+
+Copyright (c) 2026 Vincent Luke Elpedez. Dependencies, fonts, API content and datasets retain their own licenses and terms.
