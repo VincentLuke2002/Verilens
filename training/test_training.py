@@ -1,13 +1,29 @@
 import tempfile
+import json
 import unittest
 from pathlib import Path
 
 from prepare_dataset import target, validate
 from promote_bundle import checked_artifact
 from train_models import group_split, group_three_way_split
+from calibrate_trust import FEATURES, read_rows
 
 
 class DatasetPreparationTests(unittest.TestCase):
+    def test_null_or_blank_group_is_rejected(self) -> None:
+        for group in [None, "", "  ", 12]:
+            with self.subTest(group=group), self.assertRaises(ValueError):
+                validate({"group_id": group, "text": "A factual statement.", "label": "factual"}, "claim", 1)
+
+    def test_trust_rows_require_unique_nonempty_document_groups(self) -> None:
+        row = dict.fromkeys(FEATURES, 0.5) | {"group_id": "report-1", "target_score": 50}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "trust.jsonl")
+            for rows in [[row, row], [{**row, "group_id": " "}], [{**row, "group_id": None}]]:
+                path.write_text("\n".join(json.dumps(item) for item in rows), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    read_rows(path)
+
     def test_claim_normalization_preserves_multilingual_content(self) -> None:
         row = validate({
             "group_id": " post-1 ", "text": "  TUMAAS   ang presyo by 5%. ",

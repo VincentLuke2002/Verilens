@@ -89,6 +89,35 @@ class ModelRuntimeTests(unittest.TestCase):
         })
         self.assertEqual(get_model_bundle().classify_claim("This is best.").label, "opinion")
 
+    def test_malformed_passing_models_fall_back_without_crashing(self) -> None:
+        base = {
+            "schema_version": 1, "model_type": "hashed_logistic", "version": "bad",
+            "dimension": 128, "weights": {}, "bias": 0,
+            "deployment_gate": {"passed": True},
+        }
+        cases = [[], {**base, "dimension": 0}, {**base, "weights": {"128": 1}},
+                 {**base, "weights": {"1": float("nan")}}, {**base, "bias": float("inf")},
+                 {**base, "calibration": []}, {**base, "weights": None},
+                 {**base, "decision_threshold": float("nan")}, {**base, "decision_threshold": 2}]
+        for payload in cases:
+            with self.subTest(payload=payload):
+                self.write("evidence_model.json", payload)
+                reset_model_bundle_for_tests()
+                bundle = get_model_bundle()
+                self.assertFalse(bundle.status()["evidence_model"]["loaded"])
+                self.assertTrue(bundle.status()["errors"])
+                self.assertIsNone(bundle.evidence_relevance("claim", "title", "snippet", "provider", "Context", "Research lead"))
+
+    def test_duplicate_claim_labels_are_rejected_at_load(self) -> None:
+        labels = ["factual", "opinion", "prediction", "interpretation", "non_claim", "factual"]
+        self.write("claim_model.json", {
+            "schema_version": 1, "model_type": "hashed_softmax", "version": "bad",
+            "dimension": 128, "labels": labels,
+            "weights": {label: {} for label in labels}, "bias": {label: 0 for label in labels},
+            "deployment_gate": {"passed": True},
+        })
+        self.assertFalse(get_model_bundle().status()["claim_model"]["loaded"])
+
 
 if __name__ == "__main__":
     unittest.main()

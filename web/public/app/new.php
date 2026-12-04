@@ -22,7 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $inputType = 'url';
     } elseif ($text === '' && $submittedUrl === '' && (int) ($_FILES['content_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
         $extension = strtolower(pathinfo((string) ($_FILES['content_file']['name'] ?? ''), PATHINFO_EXTENSION));
-        $inputType = in_array($extension, ['png', 'jpg', 'jpeg', 'webp'], true) ? 'screenshot' : ($extension === 'pdf' ? 'pdf' : 'text');
+        // TXT must enter the file-extraction branch too; it becomes text after extraction.
+        $inputType = in_array($extension, ['png', 'jpg', 'jpeg', 'webp'], true) ? 'screenshot' : 'pdf';
     }
 
     try {

@@ -23,10 +23,14 @@ FEATURES = [
 
 def read_rows(path: Path) -> list[dict]:
     rows = []
+    groups = set()
     for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
         row = json.loads(line)
+        if not isinstance(row, dict) or not isinstance(row.get("group_id"), str) or not row["group_id"].strip():
+            raise ValueError(f"{path}:{line_number}: a nonempty group_id is required")
+        row["group_id"] = row["group_id"].strip()
         missing = set(FEATURES + ["target_score", "group_id"]) - row.keys()
         if missing:
             raise ValueError(f"{path}:{line_number}: missing {sorted(missing)}")
@@ -35,6 +39,9 @@ def read_rows(path: Path) -> list[dict]:
         for feature in FEATURES:
             if not 0 <= float(row[feature]) <= 1:
                 raise ValueError(f"{path}:{line_number}: {feature} must be between 0 and 1")
+        if row["group_id"] in groups:
+            raise ValueError(f"{path}:{line_number}: duplicate report group_id")
+        groups.add(row["group_id"])
         rows.append(row)
     return rows
 

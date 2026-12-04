@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,8 +62,34 @@ class ModelBundle:
                 raise ValueError("unsupported schema or model type")
             if (payload.get("deployment_gate") or {}).get("passed") is not True:
                 raise ValueError("validation deployment gate did not pass")
+            dimension = payload.get("dimension")
+            if type(dimension) is not int or not 1 <= dimension <= 1_000_000:
+                raise ValueError("dimension must be an integer between 1 and 1000000")
+            if not isinstance(payload.get("version"), str) or not payload["version"].strip():
+                raise ValueError("version is required")
+            if expected_type == "hashed_softmax":
+                labels = payload.get("labels")
+                if not isinstance(labels, list) or len(labels) != len(CLAIM_LABELS) or set(labels) != CLAIM_LABELS:
+                    raise ValueError("claim model labels do not match the runtime contract")
+                vectors = [payload["weights"][label] for label in labels]
+                scalars = [payload["bias"][label] for label in labels]
+                policy = payload.get("selection_policy", {})
+                thresholds = [policy.get("minimum_confidence", 0.55), policy.get("minimum_factual_probability", 0.55)]
+            else:
+                vectors = [payload["weights"]]
+                calibration = payload.get("calibration", {})
+                scalars = [payload["bias"], calibration.get("slope", 1.0), calibration.get("intercept", 0.0)]
+                thresholds = [payload.get("decision_threshold", 0.5)]
+            if not all(math.isfinite(float(value)) and 0 <= float(value) <= 1 for value in thresholds):
+                raise ValueError("decision thresholds must be finite probabilities")
+            for vector in vectors:
+                for index, value in _weights(vector).items():
+                    if not 0 <= index < dimension or not math.isfinite(value):
+                        raise ValueError("weights must be finite and indices within dimension")
+            if not all(math.isfinite(float(value)) for value in scalars):
+                raise ValueError("bias and calibration must be finite")
             return payload
-        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
             self.errors.append(f"{filename}: {exc}")
             return None
 

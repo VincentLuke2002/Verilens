@@ -320,6 +320,7 @@ docker compose exec -T api python -m unittest discover -s /app -p 'test_*.py'
 py -3 -m unittest discover -s training -p 'test_*.py'
 php web/tests/test_trust_score.php
 php web/tests/test_model_runtime.php
+py -3 tests/smoke_http.py -v
 docker compose config --quiet
 git diff --check
 py -3 tests/check_publication.py
@@ -331,13 +332,14 @@ The publication check scans staged content for configured local secret values, c
 
 GitHub hosts this source. **GitHub Pages cannot run this PHP/FastAPI/MySQL application.** Use a Docker-capable server for the complete stack. This directory is ready for local development deployment, not unrestricted public production hosting.
 
-Before public hosting, add authentication, per-user authorization, restricted Model Lab access, HTTPS, rate limits, upload controls, backups, dependency updates and a durable evidence-retrieval queue. The development MySQL port 3307 must be removed or bound to localhost/private networking on a server. Cloudflare Tunnel alone does not secure the application.
+Before public hosting, add authentication, per-user authorization, restricted Model Lab access, HTTPS, rate limits, upload controls, backups, dependency updates and a durable evidence-retrieval queue. MySQL port 3307 is bound to localhost for local database tools; keep it private or remove the mapping on a server. Cloudflare Tunnel alone does not secure the application.
 
 Keep .env, API keys, tunnel logs, uploads, database dumps, annotations and private model artifacts out of Git. Use deployment secrets on your server. If any credential has ever leaked, revoke/rotate it—hiding it afterward is not sufficient. See [SECURITY.md](SECURITY.md).
 
 ## Documentation and credits
 
 - [Architecture](ARCHITECTURE.md), [provider audit](API_AUDIT.md), [training guide](training/README.md), and [security guidance](SECURITY.md).
+- [System debugging results and reproducible smoke checks](docs/DEBUGGING.md).
 - [Public APIs catalogue](https://github.com/public-apis/public-apis) for integration discovery; it does not supply API keys.
 - Graphify for the generated local architecture map; Docker and the libraries listed above for implementation.
 - Provider content and screenshot article excerpts belong to their respective publishers and are illustrative, not endorsed conclusions.

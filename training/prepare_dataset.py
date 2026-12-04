@@ -18,7 +18,7 @@ CLAIM_LABELS = {"factual", "opinion", "prediction", "interpretation", "non_claim
 
 def validate(row: dict, task: str, line: int) -> dict:
     clean = dict(row)
-    if not str(clean.get("group_id", "")).strip():
+    if not isinstance(clean.get("group_id"), str) or not clean["group_id"].strip():
         raise ValueError(f"line {line}: group_id is required to prevent train/validation leakage")
     clean["group_id"] = str(clean["group_id"]).strip()
     if task == "claim":

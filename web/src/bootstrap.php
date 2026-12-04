@@ -25,13 +25,20 @@ function db(): PDO
         env_value('DB_NAME', 'verilens')
     );
 
-    $pdo = new PDO($dsn, env_value('DB_USER'), env_value('DB_PASSWORD'), [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
-
-    ensure_runtime_schema($pdo);
+    try {
+        $pdo = new PDO($dsn, env_value('DB_USER'), env_value('DB_PASSWORD'), [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+        ensure_runtime_schema($pdo);
+    } catch (PDOException) {
+        error_log('VeriLens database connection or schema initialization failed.');
+        http_response_code(503);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Retry-After: 10');
+        exit('The report database is temporarily unavailable. Check the database container and retry shortly.');
+    }
 
     return $pdo;
 }
@@ -240,7 +247,7 @@ function verify_csrf(): void
 {
     $provided = $_POST['csrf_token'] ?? '';
     if (!is_string($provided) || !hash_equals(csrf_token(), $provided)) {
-        http_response_code(419);
+        http_response_code(403);
         exit('The form expired. Return to the previous page and try again.');
     }
 }

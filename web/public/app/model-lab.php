@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../src/bootstrap.php';
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+}
 $pdo = db();
 $claimLabels = ['factual', 'opinion', 'prediction', 'interpretation', 'non_claim'];
 $languages = ['en' => 'English', 'tl' => 'Filipino', 'tl-en' => 'Taglish', 'und' => 'Unspecified'];
@@ -11,7 +14,6 @@ $error = $_SESSION['model_lab_error'] ?? null;
 unset($_SESSION['model_lab_notice'], $_SESSION['model_lab_error']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verify_csrf();
     $action = (string) ($_POST['action'] ?? '');
     try {
         if ($action === 'label_claim') {
@@ -145,9 +147,11 @@ foreach ($pdo->query('SELECT submission_id, sentence_index FROM claim_annotation
     $existingClaims[(int) $row['submission_id'] . ':' . (int) $row['sentence_index']] = true;
 }
 $claimCandidates = [];
-$analysisRows = $pdo->query('SELECT d.submission_id, d.analysis_json, s.title FROM detailed_analyses d INNER JOIN submissions s ON s.id = d.submission_id LIMIT 40')->fetchAll();
+$analysisRows = $pdo->query('SELECT d.submission_id, s.title FROM detailed_analyses d INNER JOIN submissions s ON s.id = d.submission_id ORDER BY d.id')->fetchAll();
+$analysisQuery = $pdo->prepare('SELECT analysis_json FROM detailed_analyses WHERE submission_id = ?');
 foreach ($analysisRows as $row) {
-    $analysis = json_decode((string) $row['analysis_json'], true);
+    $analysisQuery->execute([$row['submission_id']]);
+    $analysis = json_decode((string) $analysisQuery->fetchColumn(), true);
     if (!is_array($analysis)) {
         continue;
     }
@@ -193,13 +197,17 @@ app_header('Model Lab', 'models');
 <div class="page-head"><div><span class="eyebrow">Human-reviewed training workflow</span><h1>Training &amp; Model Lab</h1><p>Label real report content, export auditable datasets, and promote only models that pass validation.</p></div></div>
 <?php if ($notice): ?><p class="notice evidence-success" role="status"><?= h($notice) ?></p><?php endif; ?>
 <?php if ($error): ?><p class="error-box" role="alert"><?= h($error) ?></p><?php endif; ?>
+<?php if (empty($modelStatus['available'])): ?><p class="notice warning" role="status">The analysis API is unavailable. Model status cannot be checked; this does not mean a model needs retraining. Start or check the API container, then refresh.</p><?php endif; ?>
 
 <section class="model-status-grid" aria-label="Model runtime status">
     <?php foreach (['claim_model' => 'Claim model', 'evidence_model' => 'Evidence model'] as $key => $label): $loaded = !empty($modelStatus[$key]['loaded']); ?>
         <article class="card model-status-card <?= $loaded ? 'is-ready' : 'is-locked' ?>"><span><?= h($label) ?></span><strong><?= $loaded ? 'Loaded' : 'Not loaded' ?></strong><small><?= h($loaded ? (($modelStatus[$key]['version'] ?? 'Version available')) : 'Needs a passing promoted artifact') ?></small></article>
     <?php endforeach; ?>
-    <?php $webActive = !empty($modelStatus['public_web_discovery']['active']); ?>
-    <article class="card model-status-card <?= $webActive ? 'is-ready' : 'is-locked' ?>"><span>Public-web discovery</span><strong><?= $webActive ? 'Active' : 'Locked' ?></strong><small><?= h((string) ($modelStatus['public_web_discovery']['reason_inactive'] ?? 'GDELT gate is ready.')) ?></small></article>
+    <?php
+    $webActive = !empty($modelStatus['public_web_discovery']['active']);
+    $webLabel = empty($modelStatus['available']) ? 'Unavailable' : ($webActive ? 'Active' : (!empty($modelStatus['public_web_discovery']['configured']) ? 'Locked' : 'Disabled'));
+    ?>
+    <article class="card model-status-card <?= $webActive ? 'is-ready' : 'is-locked' ?>"><span>Public-web discovery</span><strong><?= h($webLabel) ?></strong><small><?= h((string) ($modelStatus['public_web_discovery']['reason_inactive'] ?? ($webActive ? 'GDELT gate is ready.' : 'Check the API connection and discovery configuration.'))) ?></small></article>
 </section>
 
 <section class="card panel model-progress-panel">

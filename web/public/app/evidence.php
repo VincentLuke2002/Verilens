@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $providedToken = $_POST['csrf_token'] ?? '';
 if (!is_string($providedToken) || !hash_equals(csrf_token(), $providedToken)) {
-    evidence_request_error('The form expired. Refresh the report and try again.', 419);
+    evidence_request_error('The form expired. Refresh the report and try again.', 403);
 }
 set_time_limit(190);
 $submissionId = filter_input(INPUT_POST, 'submission_id', FILTER_VALIDATE_INT);
